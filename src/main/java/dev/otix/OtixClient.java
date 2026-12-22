@@ -5,6 +5,7 @@ import dev.otix.mixin.FishingHookAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -43,6 +44,14 @@ public class OtixClient implements ClientModInitializer {
 
 		KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.otix.menu", InputConstants.KEY_BACKSLASH, category));
+
+		InventoryHud.load();
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("otix", "inventory"), (graphics, delta) -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (InventoryHud.enabled && !(mc.gui.screen() instanceof HudEditScreen)) {
+				InventoryHud.draw(graphics, mc);
+			}
+		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (menu.consumeClick()) {
