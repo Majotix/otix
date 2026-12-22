@@ -22,8 +22,8 @@ public class HudEditScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		InventoryHud.draw(g, minecraft);
-		g.centeredText(font, "Ziehen: verschieben | Mausrad: Größe", width / 2, height - 52, 0xFFF2F4F7);
-		g.centeredText(font, "Linksklick hier: Hotbar an/aus | Rechtsklick: zurücksetzen | ESC: speichern",
+		g.centeredText(font, "Drag: move | Mouse wheel: resize", width / 2, height - 52, 0xFFF2F4F7);
+		g.centeredText(font, "Left click: toggle hotbar | Right click: reset | ESC: save",
 				width / 2, height - 40, 0xFF9A8BAD);
 		super.extractRenderState(g, mx, my, delta);
 	}

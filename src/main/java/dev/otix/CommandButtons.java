@@ -93,7 +93,7 @@ public final class CommandButtons {
 			try (Reader in = Files.newBufferedReader(FILE)) {
 				p.load(in);
 			} catch (IOException e) {
-				System.err.println("Otix: Befehle nicht lesbar: " + e);
+				System.err.println("Otix: Could not read commands: " + e);
 			}
 		}
 		for (int i = 0; i < COUNT; i++) {
@@ -109,9 +109,9 @@ public final class CommandButtons {
 			p.setProperty(i + ".item", ITEMS[i]);
 		}
 		try (Writer out = Files.newBufferedWriter(FILE)) {
-			p.store(out, "Otix Befehle");
+			p.store(out, "Otix Commands");
 		} catch (IOException e) {
-			System.err.println("Otix: Befehle nicht gespeichert: " + e);
+			System.err.println("Otix: Could not save commands: " + e);
 		}
 	}
 }

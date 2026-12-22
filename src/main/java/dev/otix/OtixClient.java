@@ -114,9 +114,9 @@ public class OtixClient implements ClientModInitializer {
 			active = false;
 			// ausgeworfene Angel wieder einholen
 			if (hand != null && player.fishing != null) use(client, hand);
-			message(player, "Otix: AUS");
+			message(player, "Otix: OFF");
 		} else if (hand != null && !reset && InventoryHud.mobLimit > 0 && mobs >= InventoryHud.mobLimit) {
-			message(player, "Otix: Limit erreicht, Shift+Ö setzt zurück");
+			message(player, "Otix: Limit reached. Press Shift + toggle to reset.");
 		} else if (hand != null) {
 			active = true;
 			if (reset) {
@@ -125,9 +125,9 @@ public class OtixClient implements ClientModInitializer {
 			}
 			watchTicks = 0;
 			cooldown = 0;
-			message(player, "Otix: AN");
+			message(player, "Otix: ON");
 		} else {
-			message(player, "Otix: Du hältst keine Angel");
+			message(player, "Otix: You are not holding a fishing rod");
 		}
 	}
 
@@ -143,7 +143,7 @@ public class OtixClient implements ClientModInitializer {
 		InteractionHand hand = rodHand(player);
 		if (hand == null) {
 			active = false;
-			message(player, "Otix: AUS (keine Angel mehr in der Hand)");
+			message(player, "Otix: OFF (no fishing rod held)");
 			return;
 		}
 
@@ -211,7 +211,7 @@ public class OtixClient implements ClientModInitializer {
 			watchTicks = 0;
 			if (player.fishing != null) use(client, hand);
 			client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.0f));
-			message(player, "Otix: AUS (" + mobs + " lebende Mobs erreicht)");
+			message(player, "Otix: AUS (" + mobs + " living mobs reached)");
 		} else {
 			message(player, "Otix: Mobs " + mobs + (limit > 0 ? "/" + limit : ""));
 		}

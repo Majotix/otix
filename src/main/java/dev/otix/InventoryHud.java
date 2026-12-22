@@ -39,7 +39,7 @@ public final class InventoryHud {
 		g.pose().translate(x, y);
 		g.pose().scale(scale, scale);
 		OtixScreen.rounded(g, 0, 0, width(), height(), 6, 0xD00E0A15);
-		g.text(client.font, "Inventar", 6, 5, 0xFF8B45E0, false);
+		g.text(client.font, "Inventory", 6, 5, 0xFF8B45E0, false);
 
 		// Slots 9-35 sind das Inventar, 0-8 die Hotbar
 		int slots = hotbar ? 36 : 27;
@@ -67,7 +67,7 @@ public final class InventoryHud {
 			y = Integer.parseInt(p.getProperty("y", "10"));
 			scale = Float.parseFloat(p.getProperty("scale", "1"));
 		} catch (IOException | NumberFormatException e) {
-			System.err.println("Otix: HUD-Einstellungen nicht lesbar: " + e);
+			System.err.println("Otix: Could not read HUD settings: " + e);
 		}
 	}
 
@@ -82,7 +82,7 @@ public final class InventoryHud {
 		try (Writer out = Files.newBufferedWriter(FILE)) {
 			p.store(out, "Otix HUD");
 		} catch (IOException e) {
-			System.err.println("Otix: HUD-Einstellungen nicht gespeichert: " + e);
+			System.err.println("Otix: Could not save HUD settings: " + e);
 		}
 	}
 }

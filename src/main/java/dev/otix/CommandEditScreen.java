@@ -12,12 +12,12 @@ public class CommandEditScreen extends Screen {
 	private EditBox command, item;
 
 	public CommandEditScreen() {
-		super(Component.literal("Otix Befehle"));
+		super(Component.literal("Otix Commands"));
 	}
 
 	@Override
 	protected void init() {
-		command = new EditBox(font, width / 2 - 100, height / 2 + 20, 200, 20, Component.literal("Befehl"));
+		command = new EditBox(font, width / 2 - 100, height / 2 + 20, 200, 20, Component.literal("Command"));
 		command.setMaxLength(200);
 		item = new EditBox(font, width / 2 - 100, height / 2 + 58, 200, 20, Component.literal("Item"));
 		item.setMaxLength(100);
@@ -46,13 +46,13 @@ public class CommandEditScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-		g.centeredText(font, "Oben 1. Reihe, unten 2. Reihe. ESC speichert.", width / 2, height / 2 - 74, 0xFFF2F4F7);
+		g.centeredText(font, "Top: row 1, bottom: row 2. ESC saves.", width / 2, height / 2 - 74, 0xFFF2F4F7);
 		for (int i = 0; i < CommandButtons.COUNT; i++) {
 			OtixScreen.rounded(g, slotX(i), slotY(i), 22, 22, 5, i == selected ? 0xFF8B45E0 : 0xFF17111F);
 			if (!CommandButtons.COMMANDS[i].isBlank()) g.item(CommandButtons.icon(i), slotX(i) + 3, slotY(i) + 3);
 		}
-		g.text(font, "Befehl (z. B. spawn)", width / 2 - 100, height / 2 + 9, 0xFF9A8BAD, false);
-		g.text(font, "Icon (z. B. compass)", width / 2 - 100, height / 2 + 47, 0xFF9A8BAD, false);
+		g.text(font, "Command (e.g. spawn)", width / 2 - 100, height / 2 + 9, 0xFF9A8BAD, false);
+		g.text(font, "Icon (e.g. compass)", width / 2 - 100, height / 2 + 47, 0xFF9A8BAD, false);
 		super.extractRenderState(g, mx, my, delta);
 	}
 

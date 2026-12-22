@@ -3,7 +3,7 @@
 	"id": "otix",
 	"version": "${version}",
 	"name": "Otix",
-	"description": "Automatisches Angeln, an/aus mit der Taste Ö.",
+	"description": "Client utilities for fishing, HUD customization and Nucleus rolls.",
 	"environment": "client",
 	"entrypoints": { "client": ["dev.otix.OtixClient"] },
 	"mixins": ["otix.mixins.json"],

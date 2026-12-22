@@ -264,7 +264,7 @@ public final class NucleusRoll {
 		int left = cx - boxW / 2;
 
 		OtixScreen.rounded(g, left - 8, y - 20, boxW + 16, CARD_H + 42, 8, 0xE80E0A15);
-		g.text(client.font, "Nucleus-Gamble", left, y - 13, 0xFF8B45E0, false);
+		g.text(client.font, "Nucleus Gamble", left, y - 13, 0xFF8B45E0, false);
 
 		g.enableScissor(left, y, left + boxW, y + CARD_H);
 		int first = Math.max(0, (int) ((marker - boxW / 2f) / STEP) - 1);
@@ -315,13 +315,13 @@ public final class NucleusRoll {
 				seconds = Math.max(3, Math.min(10, Integer.parseInt(p.getProperty("seconds", "6"))));
 				trigger = p.getProperty("trigger", trigger);
 			} catch (IOException | NumberFormatException e) {
-				System.err.println("Otix: Nucleus-Einstellungen nicht lesbar: " + e);
+				System.err.println("Otix: Could not read Nucleus settings: " + e);
 			}
 		}
 		try {
 			triggerPattern = Pattern.compile(trigger);
 		} catch (PatternSyntaxException e) {
-			System.err.println("Otix: Ungültiger Nucleus-Trigger: " + e.getMessage());
+			System.err.println("Otix: Invalid Nucleus trigger: " + e.getMessage());
 			triggerPattern = null;
 		}
 	}
@@ -334,7 +334,7 @@ public final class NucleusRoll {
 		try (Writer out = Files.newBufferedWriter(FILE)) {
 			p.store(out, "Otix Nucleus-Gamble");
 		} catch (IOException e) {
-			System.err.println("Otix: Nucleus-Einstellungen nicht gespeichert: " + e);
+			System.err.println("Otix: Could not save Nucleus settings: " + e);
 		}
 	}
 }

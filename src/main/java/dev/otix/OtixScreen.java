@@ -50,35 +50,35 @@ public class OtixScreen extends Screen {
 
 		g.text(font, TABS[tab], left + SIDE + 10, top + 12, TEXT, false);
 		if (tab == NUCLEUS) {
-			card(g, 0, "Nucleus-Gamble", mx, my);
+			card(g, 0, "Nucleus Gamble", mx, my);
 			toggle(g, 0, NucleusRoll.enabled);
-			card(g, 1, "Dauer", mx, my);
+			card(g, 1, "Duration", mx, my);
 			String duration = "<  " + NucleusRoll.seconds + " s  >";
 			g.text(font, duration, left + W - 16 - font.width(duration), rowY(1) + 9, ACCENT, false);
-			card(g, 2, "Probe-Roll", mx, my);
+			card(g, 2, "Preview Roll", mx, my);
 			g.text(font, ">", left + W - 22, rowY(2) + 9, ACCENT, false);
-			card(g, 3, "Letzter Gewinn", mx, my);
+			card(g, 3, "Last Reward", mx, my);
 			String win = font.plainSubstrByWidth(NucleusRoll.lastWin, 100);
 			g.text(font, win, left + W - 16 - font.width(win), rowY(3) + 9, MUTED, false);
 		} else if (tab == GUI) {
-			card(g, 0, "Inventar-HUD", mx, my);
+			card(g, 0, "Inventory HUD", mx, my);
 			toggle(g, 0, InventoryHud.enabled);
-			card(g, 1, "HUD bearbeiten", mx, my);
+			card(g, 1, "Edit HUD", mx, my);
 			g.text(font, ">", left + W - 22, rowY(1) + 9, ACCENT, false);
-			card(g, 2, "Schnellbefehle", mx, my);
+			card(g, 2, "Quick Commands", mx, my);
 			g.text(font, ">", left + W - 22, rowY(2) + 9, ACCENT, false);
 		} else {
 			card(g, 0, "Auto-Fishing", mx, my);
 			toggle(g, 0, mod.active);
-			card(g, 1, "An Land einholen", mx, my);
+			card(g, 1, "Reel in on land", mx, my);
 			toggle(g, 1, mod.reelOnGround);
-			card(g, 2, "Wartezeit", mx, my);
+			card(g, 2, "Delay", mx, my);
 			String value = "<  " + mod.delay / 20.0 + " s  >";
 			g.text(font, value, left + W - 16 - font.width(value), rowY(2) + 9, ACCENT, false);
-			card(g, 3, "Stopp bei Mobs", mx, my);
-			String limit = "<  " + (InventoryHud.mobLimit == 0 ? "Aus" : InventoryHud.mobLimit) + "  >";
+			card(g, 3, "Mob Limit", mx, my);
+			String limit = "<  " + (InventoryHud.mobLimit == 0 ? "Off" : InventoryHud.mobLimit) + "  >";
 			g.text(font, limit, left + W - 16 - font.width(limit), rowY(3) + 9, ACCENT, false);
-			card(g, 4, "Lebende Mobs", mx, my);
+			card(g, 4, "Living Mobs", mx, my);
 			String count = String.valueOf(mod.mobs);
 			g.text(font, count, left + W - 16 - font.width(count), rowY(4) + 9, MUTED, false);
 		}
