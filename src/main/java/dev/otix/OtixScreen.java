@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 /** Menü im Stil von Stray (github.com/camberX/Stray, CC0). */
 public class OtixScreen extends Screen {
-	private static final int W = 300, H = 195, SIDE = 88;
+	private static final int W = 300, H = 170, SIDE = 88;
 	private static final int ACCENT = 0xFF8B45E0, WINDOW = 0xFF0E0A15, SIDEBAR = 0xFF1C1230,
 			PILL = 0xFF45206E, CARD = 0xFF17111F, HOVER = 0xFF20182C, TEXT = 0xFFF2F4F7,
 			MUTED = 0xFF9A8BAD, OFF = 0xFF463A56;
@@ -17,6 +17,7 @@ public class OtixScreen extends Screen {
 	private final OtixClient mod;
 	private final KeyMapping menuKey;
 	private int left, top;
+	private static boolean guiTab = false; // zuletzt geöffneter Tab
 
 	public OtixScreen(OtixClient mod, KeyMapping menuKey) {
 		super(Component.literal("Otix"));
@@ -37,23 +38,26 @@ public class OtixScreen extends Screen {
 		rounded(g, left, top, W, H, 8, WINDOW);
 		rounded(g, left, top, SIDE, H, 8, SIDEBAR);
 		g.text(font, "OTIX", left + 12, top + 12, ACCENT, false);
-		rounded(g, left + 6, top + 32, SIDE - 12, 16, 7, PILL);
+		rounded(g, left + 6, top + (guiTab ? 52 : 32), SIDE - 12, 16, 7, PILL);
 		g.text(font, "Fishing", left + 14, top + 36, TEXT, false);
-		g.text(font, "v1.4.0", left + 12, top + H - 16, MUTED, false);
+		g.text(font, "GUI", left + 14, top + 56, TEXT, false);
+		g.text(font, "v1.5.0", left + 12, top + H - 16, MUTED, false);
 
-		g.text(font, "Fishing", left + SIDE + 10, top + 12, TEXT, false);
-		card(g, 0, "Auto-Fishing", mx, my);
-		toggle(g, 0, mod.active);
-		card(g, 1, "An Land einholen", mx, my);
-		toggle(g, 1, mod.reelOnGround);
-		card(g, 2, "Wartezeit", mx, my);
-		String value = "<  " + mod.delay / 20.0 + " s  >";
-		g.text(font, value, left + W - 16 - font.width(value), rowY(2) + 9, ACCENT, false);
-
-		card(g, 3, "Inventar-HUD", mx, my);
-		toggle(g, 3, InventoryHud.enabled);
-		card(g, 4, "HUD bearbeiten", mx, my);
-		g.text(font, ">", left + W - 22, rowY(4) + 9, ACCENT, false);
+		g.text(font, guiTab ? "GUI" : "Fishing", left + SIDE + 10, top + 12, TEXT, false);
+		if (guiTab) {
+			card(g, 0, "Inventar-HUD", mx, my);
+			toggle(g, 0, InventoryHud.enabled);
+			card(g, 1, "HUD bearbeiten", mx, my);
+			g.text(font, ">", left + W - 22, rowY(1) + 9, ACCENT, false);
+		} else {
+			card(g, 0, "Auto-Fishing", mx, my);
+			toggle(g, 0, mod.active);
+			card(g, 1, "An Land einholen", mx, my);
+			toggle(g, 1, mod.reelOnGround);
+			card(g, 2, "Wartezeit", mx, my);
+			String value = "<  " + mod.delay / 20.0 + " s  >";
+			g.text(font, value, left + W - 16 - font.width(value), rowY(2) + 9, ACCENT, false);
+		}
 
 		super.extractRenderState(g, mx, my, delta);
 	}
@@ -91,19 +95,22 @@ public class OtixScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
 		double mx = event.x(), my = event.y();
-		if (over(mx, my, 0)) {
+		// Tabs in der Seitenleiste
+		if (mx >= left + 6 && mx < left + SIDE - 6 && my >= top + 32 && my < top + 68) {
+			guiTab = my >= top + 50;
+		} else if (guiTab && over(mx, my, 0)) {
+			InventoryHud.enabled = !InventoryHud.enabled;
+			InventoryHud.save();
+		} else if (guiTab && over(mx, my, 1)) {
+			minecraft.gui.setScreen(new HudEditScreen());
+		} else if (!guiTab && over(mx, my, 0)) {
 			mod.toggle(minecraft);
-		} else if (over(mx, my, 1)) {
+		} else if (!guiTab && over(mx, my, 1)) {
 			mod.reelOnGround = !mod.reelOnGround;
-		} else if (over(mx, my, 2)) {
+		} else if (!guiTab && over(mx, my, 2)) {
 			// linke Hälfte des Werts = weniger, rechte = mehr (0,5 bis 3 s)
 			int step = mx < left + W - 36 ? -5 : 5;
 			mod.delay = Math.max(10, Math.min(60, mod.delay + step));
-		} else if (over(mx, my, 3)) {
-			InventoryHud.enabled = !InventoryHud.enabled;
-			InventoryHud.save();
-		} else if (over(mx, my, 4)) {
-			minecraft.gui.setScreen(new HudEditScreen());
 		} else {
 			return super.mouseClicked(event, doubled);
 		}
