@@ -1,5 +1,6 @@
 {
 	"key.otix.menu": "Menü öffnen",
 	"key.otix.toggle": "Auto-Fishing an/aus",
-	"key.category.otix.otix": "Otix"
+	"key.category.otix.otix": "Otix",
+	"otix.update.available": "Otix %s ist verfügbar"
 }
