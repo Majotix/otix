@@ -39,7 +39,7 @@ public class OtixScreen extends Screen {
 		g.text(font, "OTIX", left + 12, top + 12, ACCENT, false);
 		rounded(g, left + 6, top + 32, SIDE - 12, 16, 7, PILL);
 		g.text(font, "Fishing", left + 14, top + 36, TEXT, false);
-		g.text(font, "v1.2.1", left + 12, top + H - 16, MUTED, false);
+		g.text(font, "v1.3.0", left + 12, top + H - 16, MUTED, false);
 
 		g.text(font, "Fishing", left + SIDE + 10, top + 12, TEXT, false);
 		card(g, 0, "Auto-Fishing", mx, my);

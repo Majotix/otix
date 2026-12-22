@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.FishingRodItem;
@@ -98,9 +99,21 @@ public class OtixClient implements ClientModInitializer {
 		FishingHook hook = player.fishing;
 		if (hook == null) {
 			use(client, hand); // auswerfen
-		} else if (splash || ((FishingHookAccessor) hook).otix$isBiting() || (reelOnGround && hook.onGround())) {
+		} else if (hasBiteMarker(client, hook) || splash || ((FishingHookAccessor) hook).otix$isBiting() || (reelOnGround && hook.onGround())) {
 			use(client, hand); // Biss oder an Land gelandet: einholen
 		}
+	}
+
+	// Plugin-Angeln (wie Hypixel SkyBlock): "!!!" als schwebender Name beim Schwimmer
+	private static boolean hasBiteMarker(Minecraft client, FishingHook hook) {
+		if (client.level == null) return false;
+		for (Entity entity : client.level.entitiesForRendering()) {
+			Component name = entity.getCustomName();
+			if (name != null && name.getString().contains("!!!") && entity.distanceToSqr(hook) < 16) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private void use(Minecraft client, InteractionHand hand) {
