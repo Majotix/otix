@@ -17,7 +17,9 @@ public class OtixScreen extends Screen {
 	private final OtixClient mod;
 	private final KeyMapping menuKey;
 	private int left, top;
-	private static boolean guiTab = false; // zuletzt geöffneter Tab
+	private static final int FISHING = 0, GUI = 1, NUCLEUS = 2;
+	private static final String[] TABS = {"Fishing", "GUI", "Nucleus"};
+	private static int tab = FISHING; // zuletzt geöffneter Tab
 
 	public OtixScreen(OtixClient mod, KeyMapping menuKey) {
 		super(Component.literal("Otix"));
@@ -38,15 +40,27 @@ public class OtixScreen extends Screen {
 		rounded(g, left, top, W, H, 8, WINDOW);
 		rounded(g, left, top, SIDE, H, 8, SIDEBAR);
 		g.text(font, "OTIX", left + 12, top + 12, ACCENT, false);
-		rounded(g, left + 6, top + (guiTab ? 52 : 32), SIDE - 12, 16, 7, PILL);
-		g.text(font, "Fishing", left + 14, top + 36, TEXT, false);
-		g.text(font, "GUI", left + 14, top + 56, TEXT, false);
+		rounded(g, left + 6, top + 32 + tab * 20, SIDE - 12, 16, 7, PILL);
+		for (int i = 0; i < TABS.length; i++) {
+			g.text(font, TABS[i], left + 14, top + 36 + i * 20, TEXT, false);
+		}
 		String version = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("otix")
 				.map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("?");
 		g.text(font, "v" + version, left + 12, top + H - 16, MUTED, false);
 
-		g.text(font, guiTab ? "GUI" : "Fishing", left + SIDE + 10, top + 12, TEXT, false);
-		if (guiTab) {
+		g.text(font, TABS[tab], left + SIDE + 10, top + 12, TEXT, false);
+		if (tab == NUCLEUS) {
+			card(g, 0, "Nucleus-Gamble", mx, my);
+			toggle(g, 0, NucleusRoll.enabled);
+			card(g, 1, "Dauer", mx, my);
+			String duration = "<  " + NucleusRoll.seconds + " s  >";
+			g.text(font, duration, left + W - 16 - font.width(duration), rowY(1) + 9, ACCENT, false);
+			card(g, 2, "Probe-Roll", mx, my);
+			g.text(font, ">", left + W - 22, rowY(2) + 9, ACCENT, false);
+			card(g, 3, "Letzter Gewinn", mx, my);
+			String win = font.plainSubstrByWidth(NucleusRoll.lastWin, 100);
+			g.text(font, win, left + W - 16 - font.width(win), rowY(3) + 9, MUTED, false);
+		} else if (tab == GUI) {
 			card(g, 0, "Inventar-HUD", mx, my);
 			toggle(g, 0, InventoryHud.enabled);
 			card(g, 1, "HUD bearbeiten", mx, my);
@@ -106,8 +120,21 @@ public class OtixScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
 		double mx = event.x(), my = event.y();
 		// Tabs in der Seitenleiste
-		if (mx >= left + 6 && mx < left + SIDE - 6 && my >= top + 32 && my < top + 68) {
-			guiTab = my >= top + 50;
+		boolean guiTab = tab == GUI, nucleusTab = tab == NUCLEUS;
+		if (mx >= left + 6 && mx < left + SIDE - 6 && my >= top + 32 && my < top + 30 + TABS.length * 20) {
+			tab = Math.min(TABS.length - 1, (int) (my - top - 30) / 20);
+		} else if (nucleusTab && over(mx, my, 0)) {
+			NucleusRoll.enabled = !NucleusRoll.enabled;
+			NucleusRoll.save();
+		} else if (nucleusTab && over(mx, my, 1)) {
+			int step = mx < left + W - 34 ? -1 : 1;
+			NucleusRoll.seconds = Math.max(3, Math.min(10, NucleusRoll.seconds + step));
+			NucleusRoll.save();
+		} else if (nucleusTab && over(mx, my, 2)) {
+			onClose(); // Walze ist ein HUD-Element und liegt sonst unter dem Menü
+			NucleusRoll.preview();
+		} else if (nucleusTab) {
+			return super.mouseClicked(event, doubled);
 		} else if (guiTab && over(mx, my, 0)) {
 			InventoryHud.enabled = !InventoryHud.enabled;
 			InventoryHud.save();
@@ -115,6 +142,8 @@ public class OtixScreen extends Screen {
 			minecraft.gui.setScreen(new HudEditScreen());
 		} else if (guiTab && over(mx, my, 2)) {
 			minecraft.gui.setScreen(new CommandEditScreen());
+		} else if (guiTab) {
+			return super.mouseClicked(event, doubled);
 		} else if (!guiTab && over(mx, my, 0)) {
 			mod.toggle(minecraft, false);
 		} else if (!guiTab && over(mx, my, 1)) {

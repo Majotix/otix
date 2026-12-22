@@ -5,6 +5,7 @@ import dev.otix.mixin.FishingHookAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -66,7 +67,12 @@ public class OtixClient implements ClientModInitializer {
 		KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.otix.menu", InputConstants.KEY_BACKSLASH, category));
 
+		// ohne Standardtaste, damit nichts überschrieben wird
+		KeyMapping skipRoll = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.otix.skip_roll", InputConstants.UNKNOWN.getValue(), category));
+
 		InventoryHud.load();
+		NucleusRoll.load();
 		CommandButtons.init();
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("otix", "inventory"), (graphics, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
@@ -74,11 +80,22 @@ public class OtixClient implements ClientModInitializer {
 				InventoryHud.draw(graphics, mc);
 			}
 		});
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("otix", "nucleus_roll"),
+				(graphics, delta) -> NucleusRoll.draw(graphics, Minecraft.getInstance()));
+
+		// Spoiler-Schutz: Chat während der Nucleus-Walze zurückhalten
+		ClientReceiveMessageEvents.ALLOW_GAME.register(NucleusRoll::onGameMessage);
+		ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signed, sender, params, time) ->
+				NucleusRoll.onChatMessage(message));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (menu.consumeClick()) {
 				client.gui.setScreen(new OtixScreen(this, menu));
 			}
+			while (skipRoll.consumeClick()) {
+				NucleusRoll.skip();
+			}
+			NucleusRoll.tick(client);
 			while (toggle.consumeClick()) {
 				toggle(client, client.hasShiftDown()); // Shift+Ö setzt den Zähler zurück
 			}
