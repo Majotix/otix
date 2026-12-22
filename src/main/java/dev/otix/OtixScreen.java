@@ -41,7 +41,7 @@ public class OtixScreen extends Screen {
 		rounded(g, left + 6, top + (guiTab ? 52 : 32), SIDE - 12, 16, 7, PILL);
 		g.text(font, "Fishing", left + 14, top + 36, TEXT, false);
 		g.text(font, "GUI", left + 14, top + 56, TEXT, false);
-		g.text(font, "v1.6.1", left + 12, top + H - 16, MUTED, false);
+		g.text(font, "v1.7.0", left + 12, top + H - 16, MUTED, false);
 
 		g.text(font, guiTab ? "GUI" : "Fishing", left + SIDE + 10, top + 12, TEXT, false);
 		if (guiTab) {
@@ -60,7 +60,7 @@ public class OtixScreen extends Screen {
 			card(g, 3, "Stopp bei Mobs", mx, my);
 			String limit = "<  " + (InventoryHud.mobLimit == 0 ? "Aus" : InventoryHud.mobLimit) + "  >";
 			g.text(font, limit, left + W - 16 - font.width(limit), rowY(3) + 9, ACCENT, false);
-			card(g, 4, "Gefangene Mobs", mx, my);
+			card(g, 4, "Lebende Mobs", mx, my);
 			String count = String.valueOf(mod.mobs);
 			g.text(font, count, left + W - 16 - font.width(count), rowY(4) + 9, MUTED, false);
 		}

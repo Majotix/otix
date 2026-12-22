@@ -16,7 +16,11 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import net.minecraft.client.multiplayer.ClientLevel;
 import java.util.Set;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -29,7 +33,9 @@ public class OtixClient implements ClientModInitializer {
 
 	boolean active = false;
 	private int cooldown = 0;
-	int mobs = 0;
+	int mobs = 0; // noch lebende geangelte Mobs
+	private final Map<Integer, Mob> alive = new HashMap<>();
+	private ClientLevel mobLevel;
 	private int watchTicks = 0; // so lange wird nach einem Fang nach Mobs gesucht
 	private Vec3 catchPos;
 	private final Set<Integer> knownMobs = new HashSet<>();
@@ -70,6 +76,7 @@ public class OtixClient implements ClientModInitializer {
 			while (toggle.consumeClick()) {
 				toggle(client, client.hasShiftDown()); // Shift+Ö setzt den Zähler zurück
 			}
+			updateAlive(client);
 			tick(client);
 		});
 	}
@@ -89,7 +96,10 @@ public class OtixClient implements ClientModInitializer {
 			message(player, "Otix: Limit erreicht, Shift+Ö setzt zurück");
 		} else if (hand != null) {
 			active = true;
-			if (reset) mobs = 0;
+			if (reset) {
+				alive.clear();
+				mobs = 0;
+			}
 			watchTicks = 0;
 			cooldown = 0;
 			message(player, "Otix: AN");
@@ -160,7 +170,8 @@ public class OtixClient implements ClientModInitializer {
 		boolean found = false;
 		for (Entity entity : client.level.entitiesForRendering()) {
 			if (entity instanceof Mob && entity.distanceToSqr(catchPos) < 16 && knownMobs.add(entity.getId())) {
-				mobs++;
+				alive.put(entity.getId(), (Mob) entity);
+				mobs = alive.size();
 				found = true;
 			}
 		}
@@ -172,10 +183,33 @@ public class OtixClient implements ClientModInitializer {
 			watchTicks = 0;
 			if (player.fishing != null) use(client, hand);
 			client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.0f));
-			message(player, "Otix: AUS (" + mobs + " Mobs erreicht)");
+			message(player, "Otix: AUS (" + mobs + " lebende Mobs erreicht)");
 		} else {
 			message(player, "Otix: Mobs " + mobs + (limit > 0 ? "/" + limit : ""));
 		}
+	}
+
+	// entfernt getötete Mobs aus dem Zähler, auch wenn gerade nicht geangelt wird
+	private void updateAlive(Minecraft client) {
+		if (client.level != mobLevel) { // Welt oder Server gewechselt
+			mobLevel = client.level;
+			alive.clear();
+		}
+		LocalPlayer player = client.player;
+		if (client.level != null && player != null) {
+			Iterator<Map.Entry<Integer, Mob>> it = alive.entrySet().iterator();
+			while (it.hasNext()) {
+				Map.Entry<Integer, Mob> entry = it.next();
+				// Mob kann nach Verlassen der Sichtweite neu geladen worden sein
+				if (client.level.getEntity(entry.getKey()) instanceof Mob current) entry.setValue(current);
+				Mob mob = entry.getValue();
+				// tot, oder in der Nähe verschwunden; weit entfernte zählen weiter
+				if (mob.isDeadOrDying() || (mob.isRemoved() && mob.distanceToSqr(player) < 32 * 32)) {
+					it.remove();
+				}
+			}
+		}
+		mobs = alive.size();
 	}
 
 	private void use(Minecraft client, InteractionHand hand) {
