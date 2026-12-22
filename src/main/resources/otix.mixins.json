@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "dev.otix.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["FishingHookAccessor", "SoundPacketMixin", "LabelColorMixin"],
+	"client": ["FishingHookAccessor", "SoundPacketMixin", "LabelColorMixin", "ContainerAccessor"],
 	"injectors": { "defaultRequire": 1 }
 }

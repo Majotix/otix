@@ -66,6 +66,7 @@ public class OtixClient implements ClientModInitializer {
 				"key.otix.menu", InputConstants.KEY_BACKSLASH, category));
 
 		InventoryHud.load();
+		CommandButtons.init();
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("otix", "inventory"), (graphics, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (InventoryHud.enabled && !(mc.gui.screen() instanceof HudEditScreen)) {
