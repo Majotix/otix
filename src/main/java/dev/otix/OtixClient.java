@@ -21,6 +21,15 @@ public class OtixClient implements ClientModInitializer {
 
 	boolean active = false;
 	private int cooldown = 0;
+	private static boolean splash = false;
+
+	// vom Mixin aufgerufen: Biss-Platscher in der Nähe des eigenen Schwimmers
+	public static void onSplash(double x, double y, double z) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player != null && player.fishing != null && player.fishing.distanceToSqr(x, y, z) < 4) {
+			splash = true;
+		}
+	}
 
 	@Override
 	public void onInitializeClient() {
@@ -89,7 +98,7 @@ public class OtixClient implements ClientModInitializer {
 		FishingHook hook = player.fishing;
 		if (hook == null) {
 			use(client, hand); // auswerfen
-		} else if (((FishingHookAccessor) hook).otix$isBiting() || (reelOnGround && hook.onGround())) {
+		} else if (splash || ((FishingHookAccessor) hook).otix$isBiting() || (reelOnGround && hook.onGround())) {
 			use(client, hand); // Biss oder an Land gelandet: einholen
 		}
 	}
@@ -97,6 +106,7 @@ public class OtixClient implements ClientModInitializer {
 	private void use(Minecraft client, InteractionHand hand) {
 		client.gameMode.useItem(client.player, hand);
 		cooldown = delay;
+		splash = false;
 	}
 
 	private static InteractionHand rodHand(LocalPlayer player) {
