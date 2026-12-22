@@ -1,6 +1,7 @@
 {
 	"key.otix.menu": "Menü öffnen",
 	"key.otix.toggle": "Auto-Fishing an/aus",
+	"key.otix.skip_roll": "Nucleus-Walze überspringen",
 	"key.category.otix.otix": "Otix",
 	"otix.update.available": "Otix %s ist verfügbar"
 }
