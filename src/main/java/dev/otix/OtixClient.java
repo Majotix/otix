@@ -1,0 +1,112 @@
+package dev.otix;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.otix.mixin.FishingHookAccessor;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.FishingRodItem;
+
+public class OtixClient implements ClientModInitializer {
+	// Wartezeit nach Auswerfen/Einholen (20 Ticks = 1 Sekunde)
+	int delay = 20;
+	boolean reelOnGround = true;
+
+	boolean active = false;
+	private int cooldown = 0;
+
+	@Override
+	public void onInitializeClient() {
+		KeyMapping.Category category = KeyMapping.Category.register(
+				Identifier.fromNamespaceAndPath("otix", "otix"));
+
+		// Die Taste an der Position von ";" (US) ist auf deutschen Tastaturen "ö"
+		KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.otix.toggle", InputConstants.KEY_SEMICOLON, category));
+
+		KeyMapping menu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.otix.menu", InputConstants.KEY_BACKSLASH, category));
+
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			while (menu.consumeClick()) {
+				client.gui.setScreen(new OtixScreen(this, menu));
+			}
+			while (toggle.consumeClick()) {
+				toggle(client);
+			}
+			tick(client);
+		});
+	}
+
+	void toggle(Minecraft client) {
+		LocalPlayer player = client.player;
+		if (player == null) return;
+
+		InteractionHand hand = rodHand(player);
+
+		if (active) {
+			active = false;
+			// ausgeworfene Angel wieder einholen
+			if (hand != null && player.fishing != null) use(client, hand);
+			message(player, "Otix: AUS");
+		} else if (hand != null) {
+			active = true;
+			cooldown = 0;
+			message(player, "Otix: AN");
+		} else {
+			message(player, "Otix: Du hältst keine Angel");
+		}
+	}
+
+	private void tick(Minecraft client) {
+		if (!active) return;
+
+		LocalPlayer player = client.player;
+		if (player == null || client.gameMode == null || !player.isAlive()) {
+			active = false;
+			return;
+		}
+
+		InteractionHand hand = rodHand(player);
+		if (hand == null) {
+			active = false;
+			message(player, "Otix: AUS (keine Angel mehr in der Hand)");
+			return;
+		}
+
+		if (cooldown > 0) {
+			cooldown--;
+			return;
+		}
+
+		FishingHook hook = player.fishing;
+		if (hook == null) {
+			use(client, hand); // auswerfen
+		} else if (((FishingHookAccessor) hook).otix$isBiting() || (reelOnGround && hook.onGround())) {
+			use(client, hand); // Biss oder an Land gelandet: einholen
+		}
+	}
+
+	private void use(Minecraft client, InteractionHand hand) {
+		client.gameMode.useItem(client.player, hand);
+		cooldown = delay;
+	}
+
+	private static InteractionHand rodHand(LocalPlayer player) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			if (player.getItemInHand(hand).getItem() instanceof FishingRodItem) return hand;
+		}
+		return null;
+	}
+
+	private static void message(LocalPlayer player, String text) {
+		player.sendOverlayMessage(Component.literal(text));
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "otix",
+	"version": "${version}",
+	"name": "Otix",
+	"description": "Automatisches Angeln, an/aus mit der Taste Ö.",
+	"environment": "client",
+	"entrypoints": { "client": ["dev.otix.OtixClient"] },
+	"mixins": ["otix.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

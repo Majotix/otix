@@ -1,0 +1,111 @@
+package dev.otix;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/** Menü im Stil von Stray (github.com/camberX/Stray, CC0). */
+public class OtixScreen extends Screen {
+	private static final int W = 300, H = 170, SIDE = 88;
+	private static final int ACCENT = 0xFF8B45E0, WINDOW = 0xFF0E0A15, SIDEBAR = 0xFF1C1230,
+			PILL = 0xFF45206E, CARD = 0xFF17111F, HOVER = 0xFF20182C, TEXT = 0xFFF2F4F7,
+			MUTED = 0xFF9A8BAD, OFF = 0xFF463A56;
+
+	private final OtixClient mod;
+	private final KeyMapping menuKey;
+	private int left, top;
+
+	public OtixScreen(OtixClient mod, KeyMapping menuKey) {
+		super(Component.literal("Otix"));
+		this.mod = mod;
+		this.menuKey = menuKey;
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false; // Angeln läuft weiter
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+		left = (width - W) / 2;
+		top = (height - H) / 2;
+
+		rounded(g, left, top, W, H, 8, WINDOW);
+		rounded(g, left, top, SIDE, H, 8, SIDEBAR);
+		g.text(font, "OTIX", left + 12, top + 12, ACCENT, false);
+		rounded(g, left + 6, top + 32, SIDE - 12, 16, 7, PILL);
+		g.text(font, "Fishing", left + 14, top + 36, TEXT, false);
+		g.text(font, "v1.2.0", left + 12, top + H - 16, MUTED, false);
+
+		g.text(font, "Fishing", left + SIDE + 10, top + 12, TEXT, false);
+		card(g, 0, "Auto-Fishing", mx, my);
+		toggle(g, 0, mod.active);
+		card(g, 1, "An Land einholen", mx, my);
+		toggle(g, 1, mod.reelOnGround);
+		card(g, 2, "Wartezeit", mx, my);
+		String value = "<  " + mod.delay / 20.0 + " s  >";
+		g.text(font, value, left + W - 16 - font.width(value), rowY(2) + 9, ACCENT, false);
+
+		super.extractRenderState(g, mx, my, delta);
+	}
+
+	private int rowY(int row) {
+		return top + 30 + row * 30;
+	}
+
+	private boolean over(double mx, double my, int row) {
+		return mx >= left + SIDE + 8 && mx < left + W - 8 && my >= rowY(row) && my < rowY(row) + 26;
+	}
+
+	private void card(GuiGraphicsExtractor g, int row, String label, int mx, int my) {
+		rounded(g, left + SIDE + 8, rowY(row), W - SIDE - 16, 26, 6, over(mx, my, row) ? HOVER : CARD);
+		g.text(font, label, left + SIDE + 16, rowY(row) + 9, TEXT, false);
+	}
+
+	private void toggle(GuiGraphicsExtractor g, int row, boolean on) {
+		int x = left + W - 38, y = rowY(row) + 7;
+		rounded(g, x, y, 22, 12, 6, on ? ACCENT : OFF);
+		rounded(g, on ? x + 12 : x + 2, y + 2, 8, 8, 4, TEXT);
+	}
+
+	/** Gefülltes Rechteck mit runden Ecken, Zeile für Zeile gezeichnet. */
+	private static void rounded(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int color) {
+		for (int i = 0; i < r; i++) {
+			double d = r - i - 0.5;
+			int inset = (int) Math.round(r - Math.sqrt(r * r - d * d));
+			g.fill(x + inset, y + i, x + w - inset, y + i + 1, color);
+			g.fill(x + inset, y + h - i - 1, x + w - inset, y + h - i, color);
+		}
+		g.fill(x, y + r, x + w, y + h - r, color);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+		double mx = event.x(), my = event.y();
+		if (over(mx, my, 0)) {
+			mod.toggle(minecraft);
+		} else if (over(mx, my, 1)) {
+			mod.reelOnGround = !mod.reelOnGround;
+		} else if (over(mx, my, 2)) {
+			// linke Hälfte des Werts = weniger, rechte = mehr (0,5 bis 3 s)
+			int step = mx < left + W - 36 ? -5 : 5;
+			mod.delay = Math.max(10, Math.min(60, mod.delay + step));
+		} else {
+			return super.mouseClicked(event, doubled);
+		}
+		return true;
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (menuKey.matches(event)) {
+			onClose();
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+}

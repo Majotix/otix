@@ -1,0 +1,37 @@
+# Gradle und Fabric Loom
+.gradle/
+build/
+run/
+run-*/
+out/
+bin/
+
+# Build-Artefakte, Gradle-Wrapper behalten
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.war
+*.ear
+
+# Logs und Absturzberichte
+*.log
+hs_err_pid*
+replay_pid*
+crash-reports/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+*.launch
+
+# Betriebssysteme
+.DS_Store
+Thumbs.db
+desktop.ini
