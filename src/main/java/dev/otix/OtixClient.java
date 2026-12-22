@@ -68,13 +68,13 @@ public class OtixClient implements ClientModInitializer {
 				client.gui.setScreen(new OtixScreen(this, menu));
 			}
 			while (toggle.consumeClick()) {
-				toggle(client);
+				toggle(client, client.hasShiftDown()); // Shift+Ö setzt den Zähler zurück
 			}
 			tick(client);
 		});
 	}
 
-	void toggle(Minecraft client) {
+	void toggle(Minecraft client, boolean reset) {
 		LocalPlayer player = client.player;
 		if (player == null) return;
 
@@ -85,9 +85,11 @@ public class OtixClient implements ClientModInitializer {
 			// ausgeworfene Angel wieder einholen
 			if (hand != null && player.fishing != null) use(client, hand);
 			message(player, "Otix: AUS");
+		} else if (hand != null && !reset && InventoryHud.mobLimit > 0 && mobs >= InventoryHud.mobLimit) {
+			message(player, "Otix: Limit erreicht, Shift+Ö setzt zurück");
 		} else if (hand != null) {
 			active = true;
-			mobs = 0;
+			if (reset) mobs = 0;
 			watchTicks = 0;
 			cooldown = 0;
 			message(player, "Otix: AN");

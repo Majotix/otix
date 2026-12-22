@@ -41,7 +41,7 @@ public class OtixScreen extends Screen {
 		rounded(g, left + 6, top + (guiTab ? 52 : 32), SIDE - 12, 16, 7, PILL);
 		g.text(font, "Fishing", left + 14, top + 36, TEXT, false);
 		g.text(font, "GUI", left + 14, top + 56, TEXT, false);
-		g.text(font, "v1.6.0", left + 12, top + H - 16, MUTED, false);
+		g.text(font, "v1.6.1", left + 12, top + H - 16, MUTED, false);
 
 		g.text(font, guiTab ? "GUI" : "Fishing", left + SIDE + 10, top + 12, TEXT, false);
 		if (guiTab) {
@@ -110,7 +110,7 @@ public class OtixScreen extends Screen {
 		} else if (guiTab && over(mx, my, 1)) {
 			minecraft.gui.setScreen(new HudEditScreen());
 		} else if (!guiTab && over(mx, my, 0)) {
-			mod.toggle(minecraft);
+			mod.toggle(minecraft, false);
 		} else if (!guiTab && over(mx, my, 1)) {
 			mod.reelOnGround = !mod.reelOnGround;
 		} else if (!guiTab && over(mx, my, 2)) {
