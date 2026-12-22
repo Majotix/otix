@@ -16,6 +16,7 @@ import java.util.Properties;
 public final class InventoryHud {
 	public static boolean enabled = true, hotbar = false;
 	public static int x = 10, y = 10;
+	public static int mobLimit = 0; // Fishing: Stopp bei so vielen Mobs, 0 = aus
 	public static float scale = 1f;
 
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("otix-hud.properties");
@@ -59,6 +60,7 @@ public final class InventoryHud {
 		try (Reader in = Files.newBufferedReader(FILE)) {
 			Properties p = new Properties();
 			p.load(in);
+			mobLimit = Integer.parseInt(p.getProperty("mobLimit", "0"));
 			enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
 			hotbar = Boolean.parseBoolean(p.getProperty("hotbar", "false"));
 			x = Integer.parseInt(p.getProperty("x", "10"));
@@ -71,6 +73,7 @@ public final class InventoryHud {
 
 	public static void save() {
 		Properties p = new Properties();
+		p.setProperty("mobLimit", String.valueOf(mobLimit));
 		p.setProperty("enabled", String.valueOf(enabled));
 		p.setProperty("hotbar", String.valueOf(hotbar));
 		p.setProperty("x", String.valueOf(x));

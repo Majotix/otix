@@ -12,6 +12,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.FishingRodItem;
@@ -23,6 +29,10 @@ public class OtixClient implements ClientModInitializer {
 
 	boolean active = false;
 	private int cooldown = 0;
+	int mobs = 0;
+	private int watchTicks = 0; // so lange wird nach einem Fang nach Mobs gesucht
+	private Vec3 catchPos;
+	private final Set<Integer> knownMobs = new HashSet<>();
 	private static boolean splash = false;
 
 	// vom Mixin aufgerufen: Biss-Platscher in der Nähe des eigenen Schwimmers
@@ -77,6 +87,8 @@ public class OtixClient implements ClientModInitializer {
 			message(player, "Otix: AUS");
 		} else if (hand != null) {
 			active = true;
+			mobs = 0;
+			watchTicks = 0;
 			cooldown = 0;
 			message(player, "Otix: AN");
 		} else {
@@ -100,6 +112,12 @@ public class OtixClient implements ClientModInitializer {
 			return;
 		}
 
+		if (watchTicks > 0) {
+			watchTicks--;
+			countMobs(client, player, hand);
+			if (!active) return;
+		}
+
 		if (cooldown > 0) {
 			cooldown--;
 			return;
@@ -109,6 +127,7 @@ public class OtixClient implements ClientModInitializer {
 		if (hook == null) {
 			use(client, hand); // auswerfen
 		} else if (hasBiteMarker(client, hook) || splash || ((FishingHookAccessor) hook).otix$isBiting() || (reelOnGround && hook.onGround())) {
+			startWatching(client, hook);
 			use(client, hand); // Biss oder an Land gelandet: einholen
 		}
 	}
@@ -123,6 +142,38 @@ public class OtixClient implements ClientModInitializer {
 			}
 		}
 		return false;
+	}
+
+	private void startWatching(Minecraft client, FishingHook hook) {
+		catchPos = hook.position();
+		knownMobs.clear();
+		for (Entity entity : client.level.entitiesForRendering()) {
+			if (entity instanceof Mob) knownMobs.add(entity.getId());
+		}
+		watchTicks = 30;
+	}
+
+	// zählt Mobs, die nach dem Einholen neu am Schwimmer auftauchen
+	private void countMobs(Minecraft client, LocalPlayer player, InteractionHand hand) {
+		boolean found = false;
+		for (Entity entity : client.level.entitiesForRendering()) {
+			if (entity instanceof Mob && entity.distanceToSqr(catchPos) < 16 && knownMobs.add(entity.getId())) {
+				mobs++;
+				found = true;
+			}
+		}
+		if (!found) return;
+
+		int limit = InventoryHud.mobLimit;
+		if (limit > 0 && mobs >= limit) {
+			active = false;
+			watchTicks = 0;
+			if (player.fishing != null) use(client, hand);
+			client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.0f));
+			message(player, "Otix: AUS (" + mobs + " Mobs erreicht)");
+		} else {
+			message(player, "Otix: Mobs " + mobs + (limit > 0 ? "/" + limit : ""));
+		}
 	}
 
 	private void use(Minecraft client, InteractionHand hand) {

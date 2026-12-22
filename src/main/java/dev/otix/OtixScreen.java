@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 /** Menü im Stil von Stray (github.com/camberX/Stray, CC0). */
 public class OtixScreen extends Screen {
-	private static final int W = 300, H = 170, SIDE = 88;
+	private static final int W = 300, H = 195, SIDE = 88;
 	private static final int ACCENT = 0xFF8B45E0, WINDOW = 0xFF0E0A15, SIDEBAR = 0xFF1C1230,
 			PILL = 0xFF45206E, CARD = 0xFF17111F, HOVER = 0xFF20182C, TEXT = 0xFFF2F4F7,
 			MUTED = 0xFF9A8BAD, OFF = 0xFF463A56;
@@ -41,7 +41,7 @@ public class OtixScreen extends Screen {
 		rounded(g, left + 6, top + (guiTab ? 52 : 32), SIDE - 12, 16, 7, PILL);
 		g.text(font, "Fishing", left + 14, top + 36, TEXT, false);
 		g.text(font, "GUI", left + 14, top + 56, TEXT, false);
-		g.text(font, "v1.5.0", left + 12, top + H - 16, MUTED, false);
+		g.text(font, "v1.6.0", left + 12, top + H - 16, MUTED, false);
 
 		g.text(font, guiTab ? "GUI" : "Fishing", left + SIDE + 10, top + 12, TEXT, false);
 		if (guiTab) {
@@ -57,6 +57,12 @@ public class OtixScreen extends Screen {
 			card(g, 2, "Wartezeit", mx, my);
 			String value = "<  " + mod.delay / 20.0 + " s  >";
 			g.text(font, value, left + W - 16 - font.width(value), rowY(2) + 9, ACCENT, false);
+			card(g, 3, "Stopp bei Mobs", mx, my);
+			String limit = "<  " + (InventoryHud.mobLimit == 0 ? "Aus" : InventoryHud.mobLimit) + "  >";
+			g.text(font, limit, left + W - 16 - font.width(limit), rowY(3) + 9, ACCENT, false);
+			card(g, 4, "Gefangene Mobs", mx, my);
+			String count = String.valueOf(mod.mobs);
+			g.text(font, count, left + W - 16 - font.width(count), rowY(4) + 9, MUTED, false);
 		}
 
 		super.extractRenderState(g, mx, my, delta);
@@ -111,6 +117,12 @@ public class OtixScreen extends Screen {
 			// linke Hälfte des Werts = weniger, rechte = mehr (0,5 bis 3 s)
 			int step = mx < left + W - 36 ? -5 : 5;
 			mod.delay = Math.max(10, Math.min(60, mod.delay + step));
+		} else if (!guiTab && over(mx, my, 3)) {
+			// links klicken = weniger, rechts = mehr; rechte Maustaste in 10er-Schritten
+			int step = event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT ? 1 : 10;
+			if (mx < left + W - 34) step = -step;
+			InventoryHud.mobLimit = Math.max(0, Math.min(1000, InventoryHud.mobLimit + step));
+			InventoryHud.save();
 		} else {
 			return super.mouseClicked(event, doubled);
 		}
