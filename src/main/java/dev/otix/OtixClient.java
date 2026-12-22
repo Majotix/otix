@@ -16,6 +16,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -34,7 +36,9 @@ public class OtixClient implements ClientModInitializer {
 	boolean active = false;
 	private int cooldown = 0;
 	int mobs = 0; // noch lebende geangelte Mobs
-	private final Map<Integer, Mob> alive = new HashMap<>();
+	// ein Eintrag pro Fang: alle Entities, aus denen die Kreatur besteht
+	private final List<Map<Integer, Mob>> creatures = new ArrayList<>();
+	private Map<Integer, Mob> current;
 	private ClientLevel mobLevel;
 	private int watchTicks = 0; // so lange wird nach einem Fang nach Mobs gesucht
 	private Vec3 catchPos;
@@ -97,7 +101,7 @@ public class OtixClient implements ClientModInitializer {
 		} else if (hand != null) {
 			active = true;
 			if (reset) {
-				alive.clear();
+				creatures.clear();
 				mobs = 0;
 			}
 			watchTicks = 0;
@@ -162,6 +166,7 @@ public class OtixClient implements ClientModInitializer {
 		for (Entity entity : client.level.entitiesForRendering()) {
 			if (entity instanceof Mob) knownMobs.add(entity.getId());
 		}
+		current = null;
 		watchTicks = 30;
 	}
 
@@ -170,8 +175,12 @@ public class OtixClient implements ClientModInitializer {
 		boolean found = false;
 		for (Entity entity : client.level.entitiesForRendering()) {
 			if (entity instanceof Mob && entity.distanceToSqr(catchPos) < 16 && knownMobs.add(entity.getId())) {
-				alive.put(entity.getId(), (Mob) entity);
-				mobs = alive.size();
+				if (current == null) {
+					current = new HashMap<>();
+					creatures.add(current);
+				}
+				current.put(entity.getId(), (Mob) entity);
+				mobs = creatures.size();
 				found = true;
 			}
 		}
@@ -193,23 +202,27 @@ public class OtixClient implements ClientModInitializer {
 	private void updateAlive(Minecraft client) {
 		if (client.level != mobLevel) { // Welt oder Server gewechselt
 			mobLevel = client.level;
-			alive.clear();
+			creatures.clear();
 		}
 		LocalPlayer player = client.player;
 		if (client.level != null && player != null) {
-			Iterator<Map.Entry<Integer, Mob>> it = alive.entrySet().iterator();
-			while (it.hasNext()) {
-				Map.Entry<Integer, Mob> entry = it.next();
-				// Mob kann nach Verlassen der Sichtweite neu geladen worden sein
-				if (client.level.getEntity(entry.getKey()) instanceof Mob current) entry.setValue(current);
-				Mob mob = entry.getValue();
-				// tot, oder in der Nähe verschwunden; weit entfernte zählen weiter
-				if (mob.isDeadOrDying() || (mob.isRemoved() && mob.distanceToSqr(player) < 32 * 32)) {
-					it.remove();
+			for (Map<Integer, Mob> parts : creatures) {
+				// sichtbare Teile entscheiden, unsichtbare Hilfs-Mobs zählen nur ohne sichtbaren Teil
+				boolean hadVisible = parts.values().stream().anyMatch(mob -> !mob.isInvisible());
+				Iterator<Map.Entry<Integer, Mob>> it = parts.entrySet().iterator();
+				while (it.hasNext()) {
+					Map.Entry<Integer, Mob> entry = it.next();
+					if (client.level.getEntity(entry.getKey()) instanceof Mob reloaded) entry.setValue(reloaded);
+					Mob mob = entry.getValue();
+					if (mob.isDeadOrDying() || (mob.isRemoved() && mob.distanceToSqr(player) < 32 * 32)) {
+						it.remove();
+					}
 				}
+				if (hadVisible && parts.values().stream().allMatch(Mob::isInvisible)) parts.clear();
 			}
+			creatures.removeIf(Map::isEmpty);
 		}
-		mobs = alive.size();
+		mobs = creatures.size();
 	}
 
 	private void use(Minecraft client, InteractionHand hand) {
