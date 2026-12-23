@@ -14,9 +14,9 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.regex.Pattern;
 
-/** Checks the public release repository once per client launch. */
+/** Checks the Otix release repository once per client launch. */
 final class UpdateNotice {
-	private static final URI LATEST = URI.create("https://api.github.com/repos/Majotix/otix-releases/releases/latest");
+	private static final URI LATEST = URI.create("https://api.github.com/repos/Majotix/otix/releases/latest");
 	private static final Pattern VERSION = Pattern.compile("^v?(\\d+)\\.(\\d+)\\.(\\d+)$");
 	private static volatile String newerVersion;
 
