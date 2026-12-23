@@ -6,7 +6,7 @@ rem Liegt die .bat selbst im Otix-Ordner, wird dieser genommen
 if exist "%~dp0gradle.properties" set "OTIX_DIR=%~dp0"
 cd /d "%OTIX_DIR%" 2>nul || (set "MSG=Ordner nicht gefunden: %OTIX_DIR%" & goto fail)
 if not exist gradlew.bat (set "MSG=Kein gradlew.bat in %OTIX_DIR%" & goto fail)
-set "RELEASE_REPO=Majotix/otix-releases"
+set "RELEASE_REPO=Majotix/otix"
 
 set "VERSION="
 for /f "tokens=2 delims==" %%v in ('findstr /b /c:"version=" gradle.properties') do set "VERSION=%%v"
