@@ -29,7 +29,7 @@ import java.util.jar.JarFile;
  */
 public final class OtixLoader implements LanguageAdapter {
 	static final String MOD_ID = "otix";
-	private static final String REPO = "Majotix/otix-releases";
+	private static final String REPO = "Majotix/otix";
 	private static final String MINECRAFT = "~26.3";
 
 	public OtixLoader() {

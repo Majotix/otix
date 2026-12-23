@@ -3,6 +3,7 @@ package dev.otix;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.otix.mixin.FishingHookAccessor;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -72,6 +73,9 @@ public class OtixClient implements ClientModInitializer {
 
 		InventoryHud.load();
 		NucleusRoll.load();
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			if (NucleusRoll.enabled && !client.hasSingleplayerServer()) SkyblockIcons.load();
+		});
 		CommandButtons.init();
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("otix", "inventory"), (graphics, delta) -> {
 			Minecraft mc = Minecraft.getInstance();

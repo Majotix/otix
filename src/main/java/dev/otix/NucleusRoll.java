@@ -114,6 +114,7 @@ public final class NucleusRoll {
 	private static volatile boolean rolling = false;
 	private static long start;
 	private static Loot[] strip;
+	private static ItemStack[] icons; // built once per roll, not every frame
 	private static Found winner;
 	private static boolean decided, landed;
 	private static float jitter;
@@ -128,6 +129,23 @@ public final class NucleusRoll {
 
 	public static boolean rolling() {
 		return rolling;
+	}
+
+	private static String name(Loot loot) {
+		if (loot.label() != null) return loot.label();
+		// gemstone rows: show the ruby of that quality
+		return loot.pattern().pattern().replace("(?i)\\b", "").replace(" \\w+ Gemstone\\b", "") + " Ruby Gemstone";
+	}
+
+	// SkyBlock texture if available, else the vanilla icon from the table
+	private static ItemStack icon(Loot loot, String name) {
+		ItemStack stack = SkyblockIcons.stack(name);
+		return stack.isEmpty() ? loot.stack() : stack;
+	}
+
+	/** Used to keep only the reward items of the public item list. */
+	static boolean isReward(String name) {
+		return TABLE.stream().anyMatch(loot -> loot.match(name) != null);
 	}
 
 	// ---------------------------------------------------------------- Chat
@@ -172,8 +190,13 @@ public final class NucleusRoll {
 
 	private static void begin() {
 		long now = System.currentTimeMillis();
+		SkyblockIcons.load();
 		strip = new Loot[STRIP];
-		for (int i = 0; i < STRIP; i++) strip[i] = filler();
+		icons = new ItemStack[STRIP];
+		for (int i = 0; i < STRIP; i++) {
+			strip[i] = filler();
+			icons[i] = icon(strip[i], name(strip[i]));
+		}
 		start = now;
 		decided = false;
 		landed = false;
@@ -217,6 +240,7 @@ public final class NucleusRoll {
 		}
 		winner = best != null ? best : new Found(FALLBACK, FALLBACK.label(), System.currentTimeMillis());
 		strip[WIN] = winner.loot();
+		icons[WIN] = icon(winner.loot(), winner.name());
 		decided = true;
 	}
 
@@ -276,7 +300,7 @@ public final class NucleusRoll {
 			OtixScreen.rounded(g, x, y, CARD_W, CARD_H, 4, win ? 0xFF2A1F3A : 0xFF17111F);
 			g.fill(x + 2, y + 2, x + CARD_W - 2, y + CARD_H / 2, (loot.color() & 0x00FFFFFF) | 0x22000000);
 			g.fill(x + 2, y + CARD_H - 5, x + CARD_W - 2, y + CARD_H - 2, loot.color());
-			g.item(loot.stack(), x + CARD_W / 2 - 8, y + CARD_H / 2 - 10);
+			g.item(icons[i], x + CARD_W / 2 - 8, y + CARD_H / 2 - 10);
 		}
 		g.disableScissor();
 
