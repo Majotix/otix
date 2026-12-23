@@ -1,0 +1,10 @@
+{
+	"schemaVersion": 1,
+	"id": "otix-loader",
+	"version": "${version}",
+	"name": "Otix Loader",
+	"description": "Downloads the newest Otix release at launch and loads it.",
+	"environment": "client",
+	"languageAdapters": { "otix-loader": "dev.otix.loader.OtixLoader" },
+	"depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}

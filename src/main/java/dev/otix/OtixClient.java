@@ -56,7 +56,6 @@ public class OtixClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		UpdateNotice.init();
 		KeyMapping.Category category = KeyMapping.Category.register(
 				Identifier.fromNamespaceAndPath("otix", "otix"));
 

@@ -2,6 +2,5 @@
 	"key.otix.menu": "Open Menu",
 	"key.otix.toggle": "Toggle Auto-Fishing",
 	"key.otix.skip_roll": "Skip Nucleus Roll",
-	"key.category.otix.otix": "Otix",
-	"otix.update.available": "Otix %s is available"
+	"key.category.otix.otix": "Otix"
 }
