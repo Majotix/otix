@@ -282,10 +282,29 @@ public final class NucleusRoll {
 		float eased = 1f - (1f - p) * (1f - p) * (1f - p); // schnell los, langsam aus
 		float marker = CARD_W / 2f + eased * (WIN * STEP + jitter); // Position der Mitte auf der Walze
 
-		int boxW = Math.min(VISIBLE * STEP, g.guiWidth() - 24);
+		// Hintergrund weichzeichnen; nicht bei offenem Menü, das selbst blurt (nur 1x pro Frame erlaubt)
+		g.nextStratum();
+		if (client.gui.screen() == null) {
+			try {
+				g.blurBeforeThisStratum();
+			} catch (IllegalStateException ignored) {
+				// ein anderer Mod hat in diesem Frame schon geblurrt
+			}
+		}
+		g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0x66000000);
+
+		// größer zeichnen, aber nie breiter als der Bildschirm
+		float zoom = Math.max(1f, Math.min(1.75f, (g.guiWidth() - 24f) / (VISIBLE * STEP + 16)));
+		int boxW = Math.min(VISIBLE * STEP, (int) (g.guiWidth() / zoom) - 24);
 		int cx = g.guiWidth() / 2;
 		int y = g.guiHeight() / 3 - CARD_H / 2;
 		int left = cx - boxW / 2;
+
+		float pivotY = y + CARD_H / 2f;
+		g.pose().pushMatrix();
+		g.pose().translate(cx, pivotY);
+		g.pose().scale(zoom, zoom);
+		g.pose().translate(-cx, -pivotY);
 
 		OtixScreen.rounded(g, left - 8, y - 20, boxW + 16, CARD_H + 42, 8, 0xE80E0A15);
 		g.text(client.font, "Nucleus Gamble", left, y - 13, 0xFF8B45E0, false);
@@ -317,6 +336,7 @@ public final class NucleusRoll {
 			color = 0xFF9A8BAD;
 		}
 		g.text(client.font, label, cx - client.font.width(label) / 2, y + CARD_H + 6, color, false);
+		g.pose().popMatrix();
 
 		// Klick bei jeder Karte, die an der Markierung vorbeiläuft
 		int card = (int) (marker / STEP);
