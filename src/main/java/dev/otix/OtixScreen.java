@@ -17,8 +17,8 @@ public class OtixScreen extends Screen {
 	private final OtixClient mod;
 	private final KeyMapping menuKey;
 	private int left, top;
-	private static final int FISHING = 0, GUI = 1, NUCLEUS = 2;
-	private static final String[] TABS = {"Fishing", "GUI", "Nucleus"};
+	private static final int FISHING = 0, GUI = 1, NUCLEUS = 2, TERMINALS = 3;
+	private static final String[] TABS = {"Fishing", "GUI", "Nucleus", "Terminals"};
 	private static int tab = FISHING; // zuletzt geöffneter Tab
 
 	public OtixScreen(OtixClient mod, KeyMapping menuKey) {
@@ -49,7 +49,10 @@ public class OtixScreen extends Screen {
 		g.text(font, "v" + version, left + 12, top + H - 16, MUTED, false);
 
 		g.text(font, TABS[tab], left + SIDE + 10, top + 12, TEXT, false);
-		if (tab == NUCLEUS) {
+		if (tab == TERMINALS) {
+			card(g, 0, "Auto-Open", mx, my);
+			toggle(g, 0, TerminalOpener.enabled);
+		} else if (tab == NUCLEUS) {
 			card(g, 0, "Nucleus Gamble", mx, my);
 			toggle(g, 0, NucleusRoll.enabled);
 			card(g, 1, "Duration", mx, my);
@@ -123,6 +126,11 @@ public class OtixScreen extends Screen {
 		boolean guiTab = tab == GUI, nucleusTab = tab == NUCLEUS;
 		if (mx >= left + 6 && mx < left + SIDE - 6 && my >= top + 32 && my < top + 30 + TABS.length * 20) {
 			tab = Math.min(TABS.length - 1, (int) (my - top - 30) / 20);
+		} else if (tab == TERMINALS && over(mx, my, 0)) {
+			TerminalOpener.enabled = !TerminalOpener.enabled;
+			TerminalOpener.save();
+		} else if (tab == TERMINALS) {
+			return super.mouseClicked(event, doubled);
 		} else if (nucleusTab && over(mx, my, 0)) {
 			NucleusRoll.enabled = !NucleusRoll.enabled;
 			NucleusRoll.save();

@@ -77,6 +77,7 @@ public class OtixClient implements ClientModInitializer {
 
 		InventoryHud.load();
 		NucleusRoll.load();
+		TerminalOpener.load();
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
 			if (NucleusRoll.enabled && !client.hasSingleplayerServer()) SkyblockIcons.load();
 		});
@@ -103,6 +104,7 @@ public class OtixClient implements ClientModInitializer {
 				NucleusRoll.skip();
 			}
 			NucleusRoll.tick(client);
+			TerminalOpener.tick(client);
 			while (toggle.consumeClick()) {
 				toggle(client, client.hasShiftDown()); // Shift+Ö setzt den Zähler zurück
 			}
