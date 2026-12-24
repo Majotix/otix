@@ -77,6 +77,8 @@ public final class CommandButtons {
 		public void onClick(MouseButtonEvent event, boolean doubled) {
 			Minecraft client = Minecraft.getInstance();
 			if (client.player == null) return;
+			// Container zuerst schließen, damit die Paketfolge (Close -> Command) Vanilla-konform ist
+			client.player.closeContainer();
 			String command = COMMANDS[index].trim();
 			client.player.connection.sendCommand(command.startsWith("/") ? command.substring(1) : command);
 		}

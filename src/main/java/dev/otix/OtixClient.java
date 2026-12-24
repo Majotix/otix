@@ -24,7 +24,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import java.util.Random;
 import java.util.Set;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -37,6 +39,8 @@ public class OtixClient implements ClientModInitializer {
 
 	boolean active = false;
 	private int cooldown = 0;
+	private int reactionTicks = -1;
+	private static final Random RANDOM = new Random();
 	int mobs = 0; // noch lebende geangelte Mobs
 	// ein Eintrag pro Fang: alle Entities, aus denen die Kreatur besteht
 	private final List<Map<Integer, Mob>> creatures = new ArrayList<>();
@@ -128,6 +132,7 @@ public class OtixClient implements ClientModInitializer {
 			}
 			watchTicks = 0;
 			cooldown = 0;
+			reactionTicks = -1;
 			message(player, "Otix: ON");
 		} else {
 			message(player, "Otix: You are not holding a fishing rod");
@@ -161,12 +166,25 @@ public class OtixClient implements ClientModInitializer {
 			return;
 		}
 
+		// Kein Item-Use, solange ein Container-GUI (Kiste, Inventar, SkyBlock-Menü) offen ist
+		if (client.gui.screen() instanceof AbstractContainerScreen<?> || player.containerMenu != player.inventoryMenu) {
+			reactionTicks = -1;
+			return;
+		}
+
 		FishingHook hook = player.fishing;
 		if (hook == null) {
+			reactionTicks = -1;
 			use(client, hand); // auswerfen
-		} else if (hasBiteMarker(client, hook) || splash || ((FishingHookAccessor) hook).otix$isBiting() || (reelOnGround && hook.onGround())) {
+		} else if (reactionTicks > 0) {
+			reactionTicks--;
+		} else if (reactionTicks == 0) {
+			reactionTicks = -1;
 			startWatching(client, hook);
-			use(client, hand); // Biss oder an Land gelandet: einholen
+			use(client, hand); // nach menschlicher Reaktionszeit einholen
+		} else if (hasBiteMarker(client, hook) || splash || ((FishingHookAccessor) hook).otix$isBiting() || (reelOnGround && hook.onGround())) {
+			// 3-7 Ticks (~150-350 ms) menschliche Reaktionszeit statt 0-Tick-Sofortreaktion
+			reactionTicks = 3 + RANDOM.nextInt(5);
 		}
 	}
 
@@ -249,7 +267,8 @@ public class OtixClient implements ClientModInitializer {
 
 	private void use(Minecraft client, InteractionHand hand) {
 		client.gameMode.useItem(client.player, hand);
-		cooldown = delay;
+		int jitter = RANDOM.nextInt(5) - 2; // -2 bis +2 Ticks gegen starres Metronom-Timing
+		cooldown = Math.max(2, delay + jitter);
 		splash = false;
 	}
 
