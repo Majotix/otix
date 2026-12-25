@@ -17,8 +17,8 @@ public class OtixScreen extends Screen {
 	private final OtixClient mod;
 	private final KeyMapping menuKey;
 	private int left, top;
-	private static final int FISHING = 0, GUI = 1, NUCLEUS = 2, TERMINALS = 3;
-	private static final String[] TABS = {"Fishing", "GUI", "Nucleus", "Terminals"};
+	private static final int FISHING = 0, GUI = 1, NUCLEUS = 2, TERMINALS = 3, MACROS = 4;
+	private static final String[] TABS = {"Fishing", "GUI", "Nucleus", "Terminals", "Macros"};
 	private static int tab = FISHING; // zuletzt geöffneter Tab
 
 	public OtixScreen(OtixClient mod, KeyMapping menuKey) {
@@ -49,7 +49,21 @@ public class OtixScreen extends Screen {
 		g.text(font, "v" + version, left + 12, top + H - 16, MUTED, false);
 
 		g.text(font, TABS[tab], left + SIDE + 10, top + 12, TEXT, false);
-		if (tab == TERMINALS) {
+		if (tab == MACROS) {
+			MacroEngine.Macro m = MacroEngine.selected();
+			card(g, 0, "Selected", mx, my);
+			String mName = m != null ? "<  " + font.plainSubstrByWidth(m.name, 75) + "  >" : "-";
+			g.text(font, mName, left + W - 16 - font.width(mName), rowY(0) + 9, ACCENT, false);
+			card(g, 1, "Enabled", mx, my);
+			toggle(g, 1, m != null && m.enabled);
+			card(g, 2, "Loop", mx, my);
+			toggle(g, 2, m != null && m.loop);
+			card(g, 3, MacroEngine.isRunning() ? "Stop Macro" : "Run Macro", mx, my);
+			String runState = MacroEngine.isRunning() ? "Running" : ">";
+			g.text(font, runState, left + W - 16 - font.width(runState), rowY(3) + 9, ACCENT, false);
+			card(g, 4, "Edit / Record", mx, my);
+			g.text(font, ">", left + W - 22, rowY(4) + 9, ACCENT, false);
+		} else if (tab == TERMINALS) {
 			card(g, 0, "Auto-Open", mx, my);
 			toggle(g, 0, TerminalOpener.enabled);
 		} else if (tab == NUCLEUS) {
@@ -126,6 +140,27 @@ public class OtixScreen extends Screen {
 		boolean guiTab = tab == GUI, nucleusTab = tab == NUCLEUS;
 		if (mx >= left + 6 && mx < left + SIDE - 6 && my >= top + 32 && my < top + 30 + TABS.length * 20) {
 			tab = Math.min(TABS.length - 1, (int) (my - top - 30) / 20);
+		} else if (tab == MACROS && over(mx, my, 0)) {
+			MacroEngine.cycle(mx < left + W - 46 ? -1 : 1);
+		} else if (tab == MACROS && over(mx, my, 1)) {
+			MacroEngine.Macro m = MacroEngine.selected();
+			if (m != null) {
+				m.enabled = !m.enabled;
+				MacroEngine.save();
+			}
+		} else if (tab == MACROS && over(mx, my, 2)) {
+			MacroEngine.Macro m = MacroEngine.selected();
+			if (m != null) {
+				m.loop = !m.loop;
+				MacroEngine.save();
+			}
+		} else if (tab == MACROS && over(mx, my, 3)) {
+			onClose();
+			MacroEngine.toggleSelected(minecraft);
+		} else if (tab == MACROS && over(mx, my, 4)) {
+			minecraft.gui.setScreen(new MacroEditScreen());
+		} else if (tab == MACROS) {
+			return super.mouseClicked(event, doubled);
 		} else if (tab == TERMINALS && over(mx, my, 0)) {
 			TerminalOpener.enabled = !TerminalOpener.enabled;
 			TerminalOpener.save();

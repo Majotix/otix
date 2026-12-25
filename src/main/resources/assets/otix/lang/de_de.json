@@ -2,5 +2,7 @@
 	"key.otix.menu": "Open Menu",
 	"key.otix.toggle": "Toggle Auto-Fishing",
 	"key.otix.skip_roll": "Skip Nucleus Roll",
+	"key.otix.macro_run": "Makro starten / stoppen",
+	"key.otix.macro_record": "Makro aufnehmen",
 	"key.category.otix.otix": "Otix"
 }

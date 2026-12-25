@@ -75,9 +75,16 @@ public class OtixClient implements ClientModInitializer {
 		KeyMapping skipRoll = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.otix.skip_roll", InputConstants.UNKNOWN.getValue(), category));
 
+		KeyMapping macroRun = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.otix.macro_run", InputConstants.UNKNOWN.getValue(), category));
+
+		KeyMapping macroRecord = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.otix.macro_record", InputConstants.UNKNOWN.getValue(), category));
+
 		InventoryHud.load();
 		NucleusRoll.load();
 		TerminalOpener.load();
+		MacroEngine.load();
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
 			if (NucleusRoll.enabled && !client.hasSingleplayerServer()) SkyblockIcons.load();
 		});
@@ -92,7 +99,10 @@ public class OtixClient implements ClientModInitializer {
 				(graphics, delta) -> NucleusRoll.draw(graphics, Minecraft.getInstance()));
 
 		// Spoiler-Schutz: Chat während der Nucleus-Walze zurückhalten
-		ClientReceiveMessageEvents.ALLOW_GAME.register(NucleusRoll::onGameMessage);
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+			if (!overlay) MacroEngine.onGameMessage(message);
+			return NucleusRoll.onGameMessage(message, overlay);
+		});
 		ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signed, sender, params, time) ->
 				NucleusRoll.onChatMessage(message));
 
@@ -103,8 +113,15 @@ public class OtixClient implements ClientModInitializer {
 			while (skipRoll.consumeClick()) {
 				NucleusRoll.skip();
 			}
+			while (macroRun.consumeClick()) {
+				MacroEngine.toggleSelected(client);
+			}
+			while (macroRecord.consumeClick()) {
+				MacroEngine.toggleRecording(client);
+			}
 			NucleusRoll.tick(client);
 			TerminalOpener.tick(client);
+			MacroEngine.tick(client);
 			while (toggle.consumeClick()) {
 				toggle(client, client.hasShiftDown()); // Shift+Ö setzt den Zähler zurück
 			}
@@ -168,8 +185,8 @@ public class OtixClient implements ClientModInitializer {
 			return;
 		}
 
-		// Kein Item-Use, solange ein Container-GUI (Kiste, Inventar, SkyBlock-Menü) offen ist
-		if (client.gui.screen() instanceof AbstractContainerScreen<?> || player.containerMenu != player.inventoryMenu) {
+		// Kein Item-Use, solange ein Makro läuft oder ein Container-GUI (Kiste, Inventar, SkyBlock-Menü) offen ist
+		if (MacroEngine.isRunning() || client.gui.screen() instanceof AbstractContainerScreen<?> || player.containerMenu != player.inventoryMenu) {
 			reactionTicks = -1;
 			return;
 		}
